@@ -71,4 +71,4 @@ Commits en [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## Licencia
 
-Definir antes de publicar.
+MIT. Ver [LICENSE](LICENSE).
