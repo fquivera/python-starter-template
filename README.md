@@ -10,6 +10,7 @@ Sin credenciales ni rutas de base de datos en el código: todo se configura por 
 - [uv](https://docs.astral.sh/uv/)
 - Compilador C para Nuitka (`gcc` en Linux, MSVC o MinGW en Windows)
 
+
 ## Inicio rápido
 
 ```bash
