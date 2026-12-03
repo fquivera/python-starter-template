@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.python-version
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.ty_cache/
+.coverage
+htmlcov/
+
+# Nuitka
+*.build/
+*.dist/
+*.onefile-build/
+
+# Local configuration and data
+.env
+*.db
+*.sqlite3
+data/
+
+# IDE
+.idea/
+.vscode/
+*.swp
