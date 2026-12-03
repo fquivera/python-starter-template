@@ -2,7 +2,8 @@
 
 Usage:
     uv run --group build python scripts/build_nuitka.py --mode onefile
-    uv run --group build python scripts/build_nuitka.py --mode standalone
+    uv run --group build python scripts/build_nuitka.py --mode standalone \
+        --databases sqlite postgres
 """
 
 import argparse
@@ -11,18 +12,47 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENTRY_POINT = ROOT / "src" / "starter_app" / "__main__.py"
+PACKAGE = "starter_app"
+PACKAGE_DIR = ROOT / "src" / PACKAGE
 OUTPUT_NAME = "starter-app"
 
 INCLUDED_PACKAGES = [
-    "starter_app",
-    "sqlalchemy.dialects.sqlite",
+    PACKAGE,
     "pydantic_settings",
 ]
-EXCLUDED_MODULES = ["pytest", "pytestqt", "ruff", "ty"]
+
+DATABASE_MODULES: dict[str, list[str]] = {
+    "sqlite": ["sqlalchemy.dialects.sqlite"],
+    "postgres": ["sqlalchemy.dialects.postgresql", "psycopg"],
+    "mysql": ["sqlalchemy.dialects.mysql", "pymysql"],
+}
+
+ALWAYS_EXCLUDED = [
+    "pytest",
+    "pytestqt",
+    "ruff",
+    "ty",
+    "sqlalchemy.testing",
+    "sqlalchemy.dialects.sqlite.provision",
+]
 
 
-def build_command(mode: str, output_dir: Path) -> list[str]:
+def excluded_modules(databases: list[str]) -> list[str]:
+    unused = [
+        module
+        for name, modules in DATABASE_MODULES.items()
+        if name not in databases
+        for module in modules
+    ]
+    return ALWAYS_EXCLUDED + unused
+
+
+def included_packages(databases: list[str]) -> list[str]:
+    selected = [module for name in databases for module in DATABASE_MODULES[name]]
+    return INCLUDED_PACKAGES + selected
+
+
+def build_command(mode: str, output_dir: Path, databases: list[str]) -> list[str]:
     command = [
         sys.executable,
         "-m",
@@ -35,9 +65,9 @@ def build_command(mode: str, output_dir: Path) -> list[str]:
         f"--product-name={OUTPUT_NAME}",
         "--onefile" if mode == "onefile" else "--standalone",
     ]
-    command += [f"--include-package={name}" for name in INCLUDED_PACKAGES]
-    command += [f"--nofollow-import-to={name}" for name in EXCLUDED_MODULES]
-    command.append(str(ENTRY_POINT))
+    command += [f"--include-package={name}" for name in included_packages(databases)]
+    command += [f"--nofollow-import-to={name}" for name in excluded_modules(databases)]
+    command.append(str(PACKAGE_DIR))
     return command
 
 
@@ -47,10 +77,17 @@ def main() -> int:
     )
     parser.add_argument("--mode", choices=["onefile", "standalone"], default="onefile")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist")
+    parser.add_argument(
+        "--databases",
+        nargs="+",
+        choices=sorted(DATABASE_MODULES),
+        default=["sqlite"],
+        help="database backends to bundle; the others are excluded",
+    )
     args = parser.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    command = build_command(args.mode, args.output_dir)
+    command = build_command(args.mode, args.output_dir, args.databases)
     print("Running:", " ".join(command))
     return subprocess.run(command, cwd=ROOT, check=False).returncode
 
