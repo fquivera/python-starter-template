@@ -18,16 +18,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Qt runtime libraries
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
+          python-version: "3.12"
           enable-cache: true
+          cache-python: true
 
       - name: Sync dependencies
         run: uv sync --all-extras --all-groups --locked
@@ -40,6 +42,48 @@ jobs:
 
       - name: Type check
         run: uv run ty check src tests scripts
+
+      - name: Alembic migrations
+        env:
+          APP_DATABASE__URL: sqlite:////tmp/ci-migrations.db
+        run: |
+          rm -f /tmp/ci-migrations.db
+          uv run alembic upgrade head
+
+      - name: Tests
+        run: uv run pytest
+
+  python-compat:
+    name: tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Qt runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-python: true
+
+      - name: Sync dependencies
+        run: uv sync --all-extras --all-groups --locked
+
+      - name: Alembic migrations
+        env:
+          APP_DATABASE__URL: sqlite:////tmp/ci-migrations.db
+        run: |
+          rm -f /tmp/ci-migrations.db
+          uv run alembic upgrade head
 
       - name: Tests
         run: uv run pytest

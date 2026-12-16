@@ -22,7 +22,7 @@ description: Set up or review Python 3.12+ projects managed with uv, using src l
 | Purpose | Tool | Command |
 |---|---|---|
 | Lint and format | ruff | `uv run ruff check . && uv run ruff format --check .` |
-| Types | ty | `uv run ty check src tests` |
+| Types | ty | `uv run ty check src tests scripts` |
 | Tests | pytest | `uv run pytest` |
 
 Ruff config: `line-length = 100`, `target-version = "py312"`, rule sets `E F W I B UP SIM RUF`.
@@ -38,7 +38,7 @@ Pytest config: `testpaths = ["tests"]`, `addopts = "-ra --strict-markers"`.
 
 1. `uv sync --all-extras --all-groups`
 2. `uv run ruff check . && uv run ruff format --check .`
-3. `uv run ty check src tests`
+3. `uv run ty check src tests scripts`
 4. `uv run pytest`
 5. Run `git status`. No `.venv`, `.env`, `*.db`, `dist/` staged.
 
