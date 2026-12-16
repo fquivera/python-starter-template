@@ -3,17 +3,34 @@ version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "ci"
+    groups:
+      github-actions:
+        patterns: ["*"]
 
   - package-ecosystem: "uv"
     directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "build"
     groups:
-      python-dependencies:
-        patterns: ["*"]
+      runtime:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+      build-tooling:
+        patterns: ["nuitka", "ordered-set", "patchelf", "zstandard"]
+        update-types: ["minor", "patch"]
+      dev-tooling:
+        dependency-type: "development"
+        exclude-patterns: ["nuitka", "ordered-set", "patchelf", "zstandard"]
+        update-types: ["minor", "patch"]
