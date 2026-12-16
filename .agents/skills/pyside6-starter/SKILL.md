@@ -22,7 +22,7 @@ This skill routes work. Load the specific skill only when its topic is needed.
 4. Logic: service or repository. No Qt imports.
 5. UI: widget in `ui/`, wired in `__main__.py` or the parent window.
 6. Tests: repository tests with `database` fixture; UI tests with `qtbot`.
-7. Verify: `uv run ruff check . && uv run ruff format --check . && uv run ty check src tests && uv run pytest`
+7. Verify: `uv run ruff check . && uv run ruff format --check . && uv run ty check src tests scripts && uv run pytest`
 8. Smoke run: `APP_DATABASE__URL=sqlite:///data/dev.db uv run alembic upgrade head && uv run app`
 9. Commit with Conventional Commits (see below). Merge with `--no-ff` into `develop`.
 
