@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [0.1.2] - 2026-12-16
+
+### Changed
+
+- Updated `astral-sh/setup-uv` in CI to `v10.4.2` (pinned by commit SHA).
+- Updated locked tooling dependencies: `nuitka` 4.4.2, `ty` 1.3.0.
+
 ## [0.1.1] - 2026-12-16
 
 ### Added
