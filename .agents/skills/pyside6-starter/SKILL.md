@@ -39,6 +39,6 @@ This skill routes work. Load the specific skill only when its topic is needed.
 
 ## Release
 
-1. `release/vX.Y.Z` from `develop`. Bump `version` in `pyproject.toml` and `__version__`.
-2. Run the full verification list and a Nuitka build.
-3. Merge to `main` with `--no-ff`, tag `vX.Y.Z`, merge back to `develop`.
+1. `release/vX.Y.Z` from `develop`. Bump `version` in `pyproject.toml` and `__version__` in `__init__.py`, run `uv lock`, and update `CHANGELOG.md`.
+2. Run the full verification list (and a Nuitka build when shipping binaries).
+3. Merge to `main` with `--no-ff`, tag `vX.Y.Z` and push the tag (triggers `.github/workflows/release.yml` to publish the GitHub Release from `CHANGELOG.md`), then merge `main` back to `develop` with `--no-ff`.
